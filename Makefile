@@ -76,8 +76,12 @@ ANDROID_AR ?= $(NDK)/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar
 
 all: lazybox liblazybox.a
 
+# Stamp tracks everything that changes object codegen, not just the
+# profile: check-san rebuilds build/ + liblazybox.a with ASan CFLAGS, and
+# a later plain target (check-embed-soak) must not reuse those objects or
+# it links __asan_* references without the sanitizer runtime.
 .profile-stamp: FORCE
-	@echo '$(PROFILE) $(WITH_SHELL) $(STATIC)' > $@.new
+	@echo '$(PROFILE) $(WITH_SHELL) $(STATIC) $(CC) $(CFLAGS) $(CPPFLAGS)' > $@.new
 	@if ! cmp -s $@.new $@; then mv $@.new $@; else rm -f $@.new; fi
 
 FORCE:
